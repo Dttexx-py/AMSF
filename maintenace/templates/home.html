@@ -1,0 +1,286 @@
+<!--Made by DEV DAVE-->
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <link href=" {% static 'maintenance/style.css'%}" rel="stylesheet">
+    <title>home.html</title>
+</head>
+<body>
+    <div id="hol">
+        <div id="hol12">
+            <div class="dashboard">
+                <h1>Airplane Maintenance <br> SYS FLEET</h1>
+                <div id='btnlinks'>
+                    <a class ="btn alone" style="background:green;" href="/" id="link-plane">HOME</a>
+                    <a class ="btn alone" style="background:green;" href="/add/" id="link-plane">+ADD</a>
+                    <a class ="btn alone" id="contact" style="background:green;" href="/contacts/" id="link-plane">CONTACT</a>
+                </div>
+                <div class="dash-card"><h3>{{ total_planes }}</h3><p>Total Planes</p></div>
+                <div class="dash-card"><h3>{{ total_parts}}</h3><p>Total Parts</p></div>
+                <div class="dash-card danger"><h3>{{ needs_service }}</h3><p>Need Service</p></div>
+                <div class="dash-card warning"><h3>{{ due_soon }}</h3><p>Due Soon</p></div>
+                <div class="dash-card ok"><h3>{{ total_hours }}</h3><p>Total Hours</p></div>
+                <div class="it_holds" style="display:block;">
+                    <div class="dash-card">
+                        <span>
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'logout' %}">logout <span class="warning">({{ user.username }})</span></a>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div id="logo"><img id="logo_img" src="{% static "maintenance/logo.png" %}" alt="AMSF Logo"></div>
+                </div>
+            </div>
+            <div id='holit'>
+                <div class="plus-src">
+                    <a href="/history/" class="btn" id="hist">VIEW SERVICE HISTORY</a>
+                    <form method="GET" id="fform-search">
+                        <div style="position:relative;" id="srch-wrapper">
+                            <div id="hold">
+                                <input id="search" type="text" name='a' placeholder="Search Airplane ..." class="form-control" value="{{ request.GET.a }}">
+                                <button type="submit" id="src-btn" class="btn">Search</button>
+                            </div>
+                            <div id="drp-srch">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>    
+    </div>
+    <div>
+    {% for airplane in airplanes.values %}
+    <div class="container" id={{ airplane.id }}>
+        <div class="plane" >
+            <div id="plane_lod">
+                <h2>{{ airplane.idn }}-{{ airplane.name }}</h2>
+                <div class="form-box" id="intro">
+                    <a class ="btn" style="background:green;" href="/start-all/{{ airplane.id }}/" id="link-plane">START ALL</a>
+                    <a class ="btn" style="background:green;" href="/stop-all/{{ airplane.id }}/" id="link-plane">STOP ALL</a>
+                </div>
+            </div>
+            <div class="form-box">
+            <form class="form-box" style="border-radius:20px;"method="POST" action="/add-part/{{ airplane.id }}/">
+                {% csrf_token %}
+                <input class="form-control" name="name" placeholder="eg.engine" required>
+                <button type="submit" class="btn">Add Part</button>
+            </form>
+            </div>
+        </div>
+        <div id="in_src"style="display:flex;,position:relative;">
+            <form method="GET" id="form-search">
+                <input class="part_search" type="text" name='q' placeholder="Search part ..." class="form-control">
+                <button type="submit" id="src-btn" class="btn">Search</button>
+            </form>
+            <div class="drp_srch"></div>
+        </div>
+        <h1>Maintenance Log</h1>
+        <!--##Dash board##-->
+        <div id="dash">
+            <div id = 'dash-1'>
+                <h2 style="margin:0;">{{ airplane.total_parts }}</h2>
+                <p style="margin:0;">Total Parts</p>
+            </div>
+            
+            <div id = 'dash-2'>
+                <h2 style="margin:0;">{{ airplane.need_count  }}</h2>
+                <p style="margin:0;">Needs Service</p>
+            </div>
+            <div id = 'dash-4'>
+                <h2 style="margin:0;">{{ airplane.due_count }}</h2>
+                <p style="margin:0;">Due Soon</p>
+            </div>
+            <div id = 'dash-3'>
+                <h2 style="margin:0;">{{ airplane.ok_count }}</h2>
+                <p style="margin:0;">Clear Parts</p>
+            </div>
+        </div>
+        <div class="plane" id="end">
+            <a href="/add/" class="btn">+ Add Part</a>
+            <button id = "btn" class= "toogle-btn">+Show Table</button>
+            <h3>{{ airplane.name }}</h3>
+        </div>
+        <table class="ttablee" id="ttable">
+            <tr>
+                <th>Part</th>
+                <th>Hours</th>
+                <th>Status</th>
+                <th>ACtions</th>
+                <th>Motion</th>
+            </tr>
+            {% for part in airplane.parts.all %}
+            <tr class="part_row" data-part-id="{{ part.id }}" id ="part-{{ part.id}}">
+                <td><h4>{{ part.name}}</h4></td>
+                <td><span data-running ="{% if part.is_running %}true{% else %}false{% endif %}" data-hours="{{ part.hours}}">{{ part.current_hours }} hrs </span></td>
+                <td style="white-space: nowrap;">
+                    {% if part.needs_service%} 
+                        <span class="bad">SERVICE NEEDED!</span>
+                    {% elif part.due_soon %}
+                        <span class="warn">DUE SOON - {{ part.remaining}} hrs left </span>
+                    {% else %}
+                        <span class="ok"> OK - {{ part.remaining}} hrs left </span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="/edit/{{ part.id }}/" class="btn btn-warning btn-sm">Edit</a>
+                    <a href="/delete/{{ part.id }}/" class="btn btn-delete btn-danger btn-sm">Delete</a>
+                    <a href="/serviced/{{ part.id }}/" class="btn btn-edit " id="serv-btn">Serviced</a>
+                </td>
+                <td>
+                    {% if part.is_running %}
+                    <a href="/motion/{{ part.id }}/?motion=stopped" id="stop" onclick="showPopup('Motion Stopped','Counter stopped. Hours saved!')">STOP - <span id="timer-{{ part.id }}">Running...</span> </a>
+                    {% else %}
+                    <a href="/motion/{{ part.id }}/?motion=started" id="start" onclick="showPopup('Motion Started','Counter started.')">START MOTION</a>
+                    {% endif %}
+                 </td>
+            </tr>
+            {% empty%}
+            <tr><td colspan="3">No parts yet. Add one!</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endfor %}
+    <div id ="popup">
+        <div id="motion">
+            <h2 id="popup-title" style="margin:0;">Motion Started</h2>
+            <p id="popup-text" style="margin:15px 0;">Engine is now running...</p>
+            <button onclick="closePopup()" id="close_popup">OK</button>
+        </div>
+    </div>
+    <script>
+        document.querySelectorAll('.toogle-btn').forEach(button => {button.addEventListener('click',function(){
+            //finding card holding and table btn//
+            const card = this.closest('.container');
+            const table = card.querySelector('.ttablee');
+
+            if(!table)return;
+            const isHidden = getComputedStyle(table).display === 'none';
+            if (isHidden ){
+                table.style.display = 'table';
+                this.textContent = '-Hide Table';
+            }else{
+                table.style.display = 'none';
+                this.textContent = '+Show Table'
+            }
+        });
+    });
+        function showPopup(title,text){
+            document.getElementById('popup-title').innerText = title;
+            document.getElementById('popup-text').innerText = text;
+            document.getElementById('popup').style.display = 'flex';
+        }
+        function closePopup(){
+            document.getElementById('popup').style.display = 'none';
+        }
+        //check if url ?motion=started did some for a part
+        const params = new URLSearchParams(window.location.search);
+        if(params.get('motion') === 'started'){
+            showPopup('Motion Started','Hours are increasing automatically!');
+        }
+        if(params.get('motion') === 'stopped'){
+            showPopup('Motion Stopped','Counter stopped. Hours saved!');
+        }
+        setInterval(function(){
+            document.querySelectorAll('[data-running="true"]').forEach(function(el){
+                let current = parseInt(el.innerText);
+                el.innerText = (current + 1) + 'hrs';
+            });
+        }, 5000);
+        const searchInput = document.getElementById('search');
+        const resultsDiv = document.getElementById('drp-srch');
+        searchInput.addEventListener('input',function(){
+            const query = this.value.toLowerCase().trim();
+            const cards =  document.querySelectorAll('.container');
+            //hide div//
+            if (query=== ''){
+                resultsDiv.style.display = 'none';
+                resultsDiv.innerHTML = '';
+                return;
+            }
+            //clear results//
+            resultsDiv.innerHTML = '';
+            let found =0;
+            cards.forEach(card =>{
+                const name = card.querySelector('h2').textContent;//get plane name//
+                if(name.toLowerCase().includes(query)){
+                    //link to card//
+                    const link = document.createElement('a');
+                    link.href = '#' + card.id;
+                    link.textContent = name;
+                    link.style.display = 'block';
+                    //onclick, hide results,open table//
+                    link.addEventListener('click', () => {
+                        resultsDiv.style.display='none';
+                        const table = card.querySelector('.ttablee');
+                        table.style.display = 'table';
+                    });
+                    resultsDiv.appendChild(link);
+                    found++;
+                }
+            });
+            //show div once//
+            if (found > 0 ){
+                resultsDiv.style.display = "block";
+            }else{
+                resultsDiv.innerHTML= '<p> No plane Found</p>';
+                resultsDiv.style.display ='block'
+            }
+        });
+    </script>
+    <script>
+        document.querySelectorAll('.part_search').forEach(searchInput => {
+        searchInput.addEventListener('input',function(){
+            const container = this.closest('.container');
+            const query = this.value.toLowerCase().trim();
+            const parts = container.querySelectorAll('.part_row');
+            const resultsDiv = container.querySelector('.drp_srch');
+            //hide div//
+            if (query ===""){
+                resultsDiv.style.display='none';
+                resultsDiv.innerHTML = '';
+                return;
+            }
+            //clear results//
+            resultsDiv.innerHTML='';
+            let found = 0;
+            parts.forEach(part =>{
+                const h4 = part.querySelector('h4');//get part name//
+                if (!h4)return;
+                const name = h4.textContent;
+                if(name.toLowerCase().includes(query)){
+                    //link to part row//
+                    const link = document.createElement('a');
+                    link.href = '#part-' + part.dataset.partId;
+                    link.textContent = name;
+                    link.style.display='block';
+                    //onclick, hide results but open table and go to part//
+                    link.addEventListener('click',(e) => {
+                        e.preventDefault();
+                        resultsDiv.style.display='none';
+                        const table = part.closest('.ttablee');
+                        if (table) table.style.display = 'table';
+                        const toggleBtn = container.querySelector('.toogle-btn');
+                        if (toggleBtn) toggleBtn.textContent ='-Hide Table';
+                        part.style.display='table-row';
+                        part.scrollIntoView({ behavior:'smooth' , block:'center'});
+                        //highlight//
+                        part.style.backgroundColor = '#ffff99';
+                        setTimeout(() => part.style.backgroundColor = '', 2000);
+                    });
+                    resultsDiv.appendChild(link);
+                    found++;
+                }
+            });
+            //show div once//
+            if (found > 0){
+                resultsDiv.style.display = 'block';
+            }else{
+                resultsDiv.innerHTML = '<p> No part Found</p>';
+                resultsDiv.style.display = 'block'
+            }
+            });
+        });
+    </script>
+</body>
+</html>

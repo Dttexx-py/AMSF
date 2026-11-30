@@ -1,0 +1,18 @@
+# Virtual environment
+venv/
+env/
+
+# Database & local files
+db.sqlite3
+*.log
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables (secret keys, passwords)
+.env
+
+# OS & Editor files
+.DS_Store
+.vscode/

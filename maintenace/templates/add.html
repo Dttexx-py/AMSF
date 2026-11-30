@@ -1,0 +1,34 @@
+{% load static%}
+<link href=" {% static 'maintenance/style.css'%}" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<div class="container mt-4">
+    <form class="form-box" method="POST" action="/add-airplane/">
+        {% csrf_token %}
+        <input name="name" placeholder="e.g. Piper PA-28 Cherokee" required>
+        <input name="id_No" placeholder="e.g 5X-DEF" required>
+        <button class="btn"> Add Airplane</button>
+    </form>
+    <h2>Add New Part</h2>
+    <div class="container">
+        <div class="form-box">
+            <form method="POST" action="/add-part-from-page/">
+                {% csrf_token %}
+                <label>CHOOSE Airplane:</label>
+                <select name="airplane_id" required>
+                    <option value="">-- Select Airplane --</option>
+                    {% for airplane in airplanes %}
+                        <option value="{{ airplane.id }}">{{ airplane.name }}</option>
+                    {% endfor %}
+                </select>
+                <input name="name" placeholder = "Part name.eg Engine" class="form-control mb-2" required>
+                <input name="hours_flown" type="number" placeholder = "Hours place 0 for new part" class="form-control mb-2">
+                <input name="interval" type="number" placeholder = "Service interval e.g. 24 or 168 but a default is set by the system" class="form-control mb-2">
+                <button type="submit" class="btn btn-success">Save Part</button>
+                <a href="/" class="btn btn-secondary">Back</a>
+            </form>
+            {% if not airplanes %}
+            <p style="color:red;"> You have no airplanes yet. Add an airplane, then you can add parts</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
