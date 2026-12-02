@@ -7,7 +7,7 @@ body {
 }
 .container {
     max-width: 800px;
-    margin-left: 21%;
+    margin:0 auto;
     background: whitesmoke;
     padding:20px;
     border-radius: 12px;
