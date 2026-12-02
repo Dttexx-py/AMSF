@@ -570,3 +570,80 @@ tr:hover{
     padding:10px 12px;
     color:#888;
 }
+/* === MOBILE FIX === */
+* { box-sizing: border-box; }
+
+@media (max-width: 768px) {
+  body {
+    padding: 10px !important;
+    overflow-x: hidden;
+  }
+
+  .container, #hol12, .dashboard, .plus-src {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 12px !important;
+  }
+
+  /* Dashboard cards: 2 per row, not 4 squished */
+  .dashboard, #dash {
+    flex-wrap: wrap !important;
+    position: static !important;
+    gap: 10px !important;
+  }
+  .dash-card, #dash-1, #dash-2, #dash-3, #dash-4 {
+    flex: 1 1 45% !important;
+    min-width: 0 !important;
+  }
+
+  /* Search bar: full width, no 500px */
+  #form-search, #fform-search {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    flex-wrap: nowrap !important;
+  }
+  #form-search input, #fform-search input {
+    min-width: 0 !important;
+    width: 100% !important;
+    flex: 1 !important;
+  }
+  #form-search button, #fform-search button {
+    padding: 12px 14px !important;
+    font-size: 14px !important;
+  }
+
+  /* Plane cards stack */
+  .plane_lod, #hold, #contacts_holder, #logo {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px;
+  }
+  .contacts_have { margin-left: 0 !important; }
+
+  /* Buttons full width, easy to tap */
+  .btn, #btn, #start, #stop, #link-plane {
+    width: 100% !important;
+    text-align: center !important;
+    display: block !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* Tables scroll sideways instead of breaking */
+  table {
+    display: block !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+  }
+
+  #logo_img { margin-left: 0 !important; }
+  #logo_img:hover { width: 60px !important; height: 59px !important; }
+
+  h1 { font-size: 22px !important; }
+  h3 { font-size: 18px !important; }
+
+  #hist { margin-left: 0 !important; }
+    }
